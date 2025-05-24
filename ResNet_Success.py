@@ -130,15 +130,17 @@ if __name__ == '__main__':
     else:
         # Loading from save file
         device = torch.device('cuda')
-        model = ResNet().to(device)
+        model = ResNet()
         criterion = nn.CrossEntropyLoss()
         optimizer = optim.SGD(model.parameters(), lr=learning_rate, momentum=0.9, weight_decay=decay)
-
+        model.load_state_dict(torch.load("94", map_location="cpu"))
+        model = model.to(device).half()
+        
         # Piecewise Linear Schedule
         sched_linear_1 = torch.optim.lr_scheduler.CyclicLR(optimizer, base_lr=0.005, max_lr=learning_rate, step_size_up=15, step_size_down=15, mode="triangular")
         sched_linear_3 = torch.optim.lr_scheduler.LinearLR(optimizer, start_factor=0.005/learning_rate, end_factor=0.005/5)
         scheduler = torch.optim.lr_scheduler.SequentialLR(optimizer, schedulers=[sched_linear_1, sched_linear_3], milestones=[30])
-        model.load_state_dict(torch.load("94"))
+
         print("model loaded")
  
     # Testing loop
@@ -147,7 +149,7 @@ if __name__ == '__main__':
     total = 0
     with torch.no_grad():
         for images, labels in test_loader:
-            images = images.to(device)
+            images = images.to(device).half()
             labels = labels.to(device)
             outputs = model(images)
             _, predicted = torch.max(outputs.data, 1)
