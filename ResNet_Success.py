@@ -133,7 +133,7 @@ if __name__ == '__main__':
         model = ResNet()
         criterion = nn.CrossEntropyLoss()
         optimizer = optim.SGD(model.parameters(), lr=learning_rate, momentum=0.9, weight_decay=decay)
-        model.load_state_dict(torch.load("94", map_location="cpu"))
+        model.load_state_dict(torch.load("94_half_precision", map_location="cpu"))
         model = model.to(device).half()
         
         # Piecewise Linear Schedule
